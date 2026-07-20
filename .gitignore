@@ -8,6 +8,9 @@ db.sqlite3
 venv/
 env/
 .venv/
+staticfiles/
+media/
+
 
 # Node/React
 node_modules/

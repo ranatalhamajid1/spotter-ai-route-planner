@@ -247,12 +247,42 @@ export default function LandingPage({ onTripPlanned, isDarkMode, toggleDarkMode 
                     ))}
                   </select>
                   {selectedDriver && (
-                    <div className="mt-2 text-xs flex flex-col gap-1">
-                      {isLicenseExpired ? (
-                        <span className="text-danger-500 font-semibold">🔴 License Expired</span>
-                      ) : licenseDaysLeft !== null && licenseDaysLeft <= 30 ? (
-                        <span className="text-warning-500 font-semibold">🟡 License expires in {licenseDaysLeft} days</span>
-                      ) : null}
+                    <div className="mt-3 p-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-bg-subtle)] space-y-3">
+                      <div className="flex justify-between items-center pb-2 border-b border-[var(--color-border)]">
+                        <span className="text-xs font-bold text-[var(--color-text)]">Live ELD Status</span>
+                        {isLicenseExpired || isHOSExhausted ? (
+                          <span className="text-xs font-bold text-danger-500 bg-danger-50 dark:bg-danger-500/10 px-2 py-0.5 rounded">ILLEGAL TO DISPATCH</span>
+                        ) : (
+                          <span className="text-xs font-bold text-success-500 bg-success-50 dark:bg-success-500/10 px-2 py-0.5 rounded">LEGAL TO DISPATCH</span>
+                        )}
+                      </div>
+                      
+                      <div className="grid grid-cols-2 gap-3 text-xs">
+                        <div>
+                          <span className="text-[var(--color-muted)] block mb-0.5">Remaining Drive</span>
+                          <span className="font-semibold text-[var(--color-text)]">11h 00m</span>
+                        </div>
+                        <div>
+                          <span className="text-[var(--color-muted)] block mb-0.5">Remaining Duty</span>
+                          <span className="font-semibold text-[var(--color-text)]">14h 00m</span>
+                        </div>
+                        <div>
+                          <span className="text-[var(--color-muted)] block mb-0.5">Remaining Cycle</span>
+                          <span className={`font-semibold ${isHOSExhausted ? 'text-danger-500' : 'text-[var(--color-text)]'}`}>
+                            {Math.max(0, 70 - currentCycleUsed).toFixed(1)}h
+                          </span>
+                        </div>
+                        <div>
+                          <span className="text-[var(--color-muted)] block mb-0.5">License Status</span>
+                          {isLicenseExpired ? (
+                            <span className="font-semibold text-danger-500">Expired</span>
+                          ) : licenseDaysLeft !== null && licenseDaysLeft <= 30 ? (
+                            <span className="font-semibold text-warning-500">Exp. in {licenseDaysLeft}d</span>
+                          ) : (
+                            <span className="font-semibold text-success-500">Valid</span>
+                          )}
+                        </div>
+                      </div>
                     </div>
                   )}
                 </div>

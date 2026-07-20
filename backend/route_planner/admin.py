@@ -35,12 +35,12 @@ class DriverLogInline(admin.TabularInline):
 class DriverAdmin(admin.ModelAdmin):
     list_display = (
         'name', 'employee_id', 'cdl_number', 'phone',
-        'status', 'active_trips_count', 'current_vehicle', 'photo_display'
+        'status', 'active_trips_count', 'total_trips_count', 'current_vehicle', 'last_trip_display', 'photo_display'
     )
     list_filter = ('status', 'license_expiry')
     search_fields = ('name', 'employee_id', 'cdl_number', 'phone', 'email')
     list_editable = ('status',)
-    readonly_fields = ('created_at', 'updated_at', 'active_trips_count', 'current_vehicle')
+    readonly_fields = ('created_at', 'updated_at', 'active_trips_count', 'total_trips_count', 'current_vehicle', 'last_trip_display')
     
     fieldsets = (
         ('Personal Info', {
@@ -50,7 +50,7 @@ class DriverAdmin(admin.ModelAdmin):
             'fields': ('employee_id', 'cdl_number', 'license_expiry', 'status')
         }),
         ('Assignment & Stats', {
-            'fields': ('assigned_vehicle', 'current_vehicle', 'active_trips_count', 'notes')
+            'fields': ('assigned_vehicle', 'current_vehicle', 'active_trips_count', 'total_trips_count', 'last_trip_display', 'notes')
         }),
         ('System', {
             'fields': ('created_at', 'updated_at'),
@@ -74,6 +74,17 @@ class DriverAdmin(admin.ModelAdmin):
             return f"{active_trip.vehicle.truck_number} ({active_trip.vehicle.name})"
         return "None"
     current_vehicle.short_description = "Current Vehicle"
+
+    def total_trips_count(self, obj):
+        return obj.trips.count()
+    total_trips_count.short_description = "Total Trips"
+
+    def last_trip_display(self, obj):
+        last_trip = obj.trips.order_by('-created_at').first()
+        if last_trip:
+            return f"Trip #{last_trip.id} ({last_trip.get_status_display()})"
+        return "None"
+    last_trip_display.short_description = "Last Trip"
 
 
 @admin.register(Vehicle)
